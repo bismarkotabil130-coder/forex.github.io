@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 font-sans;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold;
+  }
+}
+
+@layer components {
+  .container-responsive {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn-primary {
+    @apply px-4 py-2 bg-forex-long text-white rounded-lg font-medium hover:bg-green-600 transition-colors;
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 bg-slate-800 text-slate-100 rounded-lg font-medium hover:bg-slate-700 transition-colors border border-slate-700;
+  }
+
+  .card {
+    @apply bg-slate-800 border border-slate-700 rounded-lg overflow-hidden hover:border-slate-600 transition-all;
+  }
+
+  .adsense-placeholder {
+    @apply bg-slate-800 border border-slate-700 border-dashed rounded flex items-center justify-center text-slate-500;
+  }
+
+  .article-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+  }
+
+  .badge-long {
+    @apply inline-block px-3 py-1 bg-forex-long/10 text-forex-long text-xs font-semibold rounded-full;
+  }
+
+  .badge-short {
+    @apply inline-block px-3 py-1 bg-forex-short/10 text-forex-short text-xs font-semibold rounded-full;
+  }
+
+  .badge-neutral {
+    @apply inline-block px-3 py-1 bg-forex-neutral/10 text-forex-neutral text-xs font-semibold rounded-full;
+  }
+}
+
+/* Smooth transitions */
+* {
+  @apply transition-colors duration-300;
+}
+
+/* Remove transition for animations */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    @apply !transition-none !animate-none;
+  }
+}

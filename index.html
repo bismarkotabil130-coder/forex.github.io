@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forex Dashboard - Professional Trading Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1 class="logo">📈 FOREX TRADER</h1>
+                    <p class="tagline">Professional Live Market Dashboard</p>
+                </div>
+                <div class="market-status">
+                    <div class="status-indicator">
+                        <span class="status-dot active"></span>
+                        <span class="status-text">LIVE MARKET</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Statistics Bar -->
+        <section class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-label">Total Updates</div>
+                <div class="stat-value" id="totalUpdates">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Buy Signals</div>
+                <div class="stat-value buy" id="buySignals">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Sell Signals</div>
+                <div class="stat-value sell" id="sellSignals">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Pairs</div>
+                <div class="stat-value" id="activePairs">0</div>
+            </div>
+        </section>
+
+        <!-- New Layout with Publishing Suite, News Wire, and Market Grid -->
+        <div class="enhanced-grid">
+            <!-- Left Column: Publishing Suite (Sidebar) -->
+            <aside class="publishing-suite">
+                <h2>📰 Publishing Suite</h2>
+                <form id="publishForm" class="publish-form">
+                    <div class="form-group">
+                        <label for="contentType">Content Type *</label>
+                        <div class="selected-pair-info" id="selectedPairInfo" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 8px;">Select a market card above</div>
+                        <select id="contentType" required>
+                            <option value="">Select a market card...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postTitle">Title *</label>
+                        <input 
+                            type="text" 
+                            id="postTitle" 
+                            placeholder="Post title..."
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postContent">Content *</label>
+                        <textarea 
+                            id="postContent" 
+                            placeholder="Write your content here..."
+                            rows="6"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tags">Tags (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="tags" 
+                            placeholder="e.g., Bitcoin, Trading, Market"
+                        >
+                    </div>
+
+                    <button type="submit" class="btn-publish">📤 Publish Post</button>
+                </form>
+                <div id="publishMessage" class="publish-message hidden"></div>
+            </aside>
+
+            <!-- Center Column: Live News Wire & Market Grid -->
+            <div class="center-column">
+                <!-- Live News Wire -->
+                <section class="live-news-wire">
+                    <div class="section-title">
+                        <h2>📡 Live News Wire</h2>
+                        <button class="btn-filter" id="filterBtn">🔽 All Posts</button>
+                    </div>
+                    <div id="newsFeed" class="news-feed">
+                        <div class="no-data">No posts yet. Start publishing!</div>
+                    </div>
+                </section>
+
+                <!-- Market Grid Section -->
+                <section class="market-grid-section">
+                    <h2>📊 Market Grid</h2>
+                    <div class="market-grid">
+                        <!-- Crypto Pairs -->
+                        <div class="market-category">
+                            <h3 class="category-title crypto">🪙 Cryptocurrency</h3>
+                            <div class="market-cards">
+                                <div class="market-card crypto-card">
+                                    <div class="market-pair">Cryptocurrency</div>
+                                    <div class="market-price">🪙</div>
+                                </div>
+                                <div class="market-card crypto-card">
+                                    <div class="market-pair">ETH/USD</div>
+                                    <div class="market-price" id="eth-price">$2,100.83</div>
+                                    <div class="market-change positive" id="eth-change">+1.85%</div>
+                                    <div class="market-detail">24h High: <span id="eth-high">$2,150</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Forex Pairs -->
+                        <div class="market-category">
+                            <h3 class="category-title forex">💱 Forex Pairs</h3>
+                            <div class="market-cards">
+                                <div class="market-card forex-card">
+                                    <div class="market-pair">Forex</div>
+                                    <div class="market-price">💱</div>
+                                </div>
+                                <div class="market-card forex-card">
+                                    <div class="market-pair">GBP/USD</div>
+                                    <div class="market-price" id="gbp-price">1.2750</div>
+                                    <div class="market-change negative" id="gbp-change">-0.12%</div>
+                                    <div class="market-detail">Bid/Ask: <span id="gbp-bid">1.2749 / 1.2751</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Original Right Column (Moved Down) -->
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Left Column: Price Cards & Update Form -->
+            <div class="left-column">
+                <!-- Price Cards Section -->
+                <section class="price-cards-section">
+                    <h2>Major Currency Pairs</h2>
+                    <div class="price-cards-grid">
+                        <!-- EUR/USD Card -->
+                        <div class="price-card">
+                            <div class="pair-header">
+                                <h3>EUR/USD</h3>
+                                <span class="last-update" id="eurusd-time">--:--</span>
+                            </div>
+                            <div class="price-display">
+                                <div class="current-price" id="eurusd-price">1.0850</div>
+                                <div class="price-change" id="eurusd-change">+0.0025 (+0.23%)</div>
+                            </div>
+                            <div class="price-stats">
+                                <div class="stat">
+                                    <span class="label">Pips:</span>
+                                    <span class="value" id="eurusd-pips">25</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="label">Support:</span>
+                                    <span class="value" id="eurusd-support">1.0825</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="label">Resistance:</span>
+                                    <span class="value" id="eurusd-resistance">1.0875</span>
+                                </div>
+                            </div>
+                            <div class="signal" id="eurusd-signal">---</div>
+                        </div>
+
+                        <!-- GBP/USD Card -->
+                        <div class="price-card">
+                            <div class="pair-header">
+                                <h3>GBP/USD</h3>
+                                <span class="last-update" id="gbpusd-time">--:--</span>
+                            </div>
+                            <div class="price-display">
+                                <div class="current-price" id="gbpusd-price">1.2750</div>
+                                <div class="price-change" id="gbpusd-change">-0.0015 (-0.12%)</div>
+                            </div>
+                            <div class="price-stats">
+                                <div class="stat">
+                                    <span class="label">Pips:</span>
+                                    <span class="value" id="gbpusd-pips">15</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="label">Support:</span>
+                                    <span class="value" id="gbpusd-support">1.2730</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="label">Resistance:</span>
+                                    <span class="value" id="gbpusd-resistance">1.2770</span>
+                                </div>
+                            </div>
+                            <div class="signal" id="gbpusd-signal">---</div>
+                        </div>
+
+                        <!-- USD/JPY Card -->
+                        <div class="price-card">
+                            <div class="pair-header">
+                                <h3>USD/JPY</h3>
+                                <span class="last-update" id="usdjpy-time">--:--</span>
+                            </div>
+                            <div class="price-display">
+                                <div class="current-price" id="usdjpy-price">149.50</div>
+                                <div class="price-change" id="usdjpy-change">+0.45 (+0.30%)</div>
+                            </div>
+                            <div class="price-stats">
+                                <div class="stat">
+                                    <span class="label">Pips:</span>
+                                    <span class="value" id="usdjpy-pips">45</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="label">Support:</span>
+                                    <span class="value" id="usdjpy-support">149.00</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="label">Resistance:</span>
+                                    <span class="value" id="usdjpy-resistance">150.00</span>
+                                </div>
+                            </div>
+                            <div class="signal" id="usdjpy-signal">---</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Update Form Section -->
+                <section class="form-section">
+                    <h2>Post Market Update</h2>
+                    <form id="forexForm" class="forex-form">
+                        <div class="form-group">
+                            <label for="currencyPair">Currency Pair *</label>
+                            <select id="currencyPair" required>
+                                <option value="">Select a pair...</option>
+                                <option value="EUR/USD">EUR/USD</option>
+                                <option value="GBP/USD">GBP/USD</option>
+                                <option value="USD/JPY">USD/JPY</option>
+                                <option value="USD/CHF">USD/CHF</option>
+                                <option value="AUD/USD">AUD/USD</option>
+                                <option value="NZD/USD">NZD/USD</option>
+                                <option value="EUR/GBP">EUR/GBP</option>
+                                <option value="EUR/JPY">EUR/JPY</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="currentPrice">Current Price *</label>
+                            <input 
+                                type="number" 
+                                id="currentPrice" 
+                                placeholder="e.g., 1.0850" 
+                                step="0.0001"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="marketSignal">Market Signal *</label>
+                            <select id="marketSignal" required>
+                                <option value="">Select signal...</option>
+                                <option value="BUY">🟢 BUY</option>
+                                <option value="SELL">🔴 SELL</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pips">Pips (Optional)</label>
+                                <input 
+                                    type="number" 
+                                    id="pips" 
+                                    placeholder="e.g., 25"
+                                    step="1"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="priceChange">Price Change % (Optional)</label>
+                                <input 
+                                    type="number" 
+                                    id="priceChange" 
+                                    placeholder="e.g., 0.23"
+                                    step="0.01"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="support">Support Level (Optional)</label>
+                                <input 
+                                    type="number" 
+                                    id="support" 
+                                    placeholder="e.g., 1.0825"
+                                    step="0.0001"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="resistance">Resistance Level (Optional)</label>
+                                <input 
+                                    type="number" 
+                                    id="resistance" 
+                                    placeholder="e.g., 1.0875"
+                                    step="0.0001"
+                                >
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit">📤 Submit Update</button>
+                    </form>
+
+                    <div id="formMessage" class="form-message hidden"></div>
+                </section>
+            </div>
+
+            <!-- Right Column: History & Analytics -->
+            <aside class="right-column">
+                <!-- Recent Updates -->
+                <section class="history-section">
+                    <div class="section-header">
+                        <h2>Recent Updates</h2>
+                        <button class="btn-refresh" id="refreshBtn" title="Refresh data">🔄</button>
+                    </div>
+                    <div id="historyContainer" class="history-list">
+                        <div class="no-data">No updates yet...</div>
+                    </div>
+                </section>
+
+                <!-- Quick Stats -->
+                <section class="analytics-section">
+                    <h2>Quick Analytics</h2>
+                    <div id="analyticsContainer" class="analytics-list">
+                        <div class="no-data">Loading...</div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Forex Trader Dashboard | Professional Trading Platform</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

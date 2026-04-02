@@ -1,0 +1,39 @@
+{
+  "name": "forex-protips-frontend",
+  "version": "1.0.0",
+  "description": "Professional SEO-Optimized Forex News & Analysis Frontend",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext .js,.jsx",
+    "build:prod": "NODE_ENV=production vite build"
+  },
+  "keywords": [
+    "forex",
+    "trading",
+    "news",
+    "analysis",
+    "seo",
+    "blog"
+  ],
+  "author": "Forex ProTips Team",
+  "license": "MIT",
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-helmet-async": "^2.0.4",
+    "react-router-dom": "^6.22.0",
+    "axios": "^1.6.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.0.10",
+    "tailwindcss": "^3.4.1",
+    "postcss": "^8.4.33",
+    "autoprefixer": "^10.4.17",
+    "eslint": "^8.56.0",
+    "eslint-plugin-react": "^7.33.2"
+  }
+}

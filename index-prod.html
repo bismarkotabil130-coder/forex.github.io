@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Forex ProTips - Professional Forex News, Trading Analysis & Market Insights">
+    <meta name="theme-color" content="#0f172a">
+    <meta property="og:title" content="Forex ProTips - Trading Analysis & Market News">
+    <meta property="og:description" content="Get daily professional forex news, technical analysis, and trading tips">
+    <meta property="og:image" content="/forex.github.io/og-image.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Forex ProTips - Trading Analysis & Market News</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f172a;
+            --secondary: #1e293b;
+            --tertiary: #334155;
+            --long: #10b981;
+            --short: #ef4444;
+            --neutral: #f59e0b;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #475569;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', 'Roboto', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: bold;
+            font-size: 1.125rem;
+            text-decoration: none;
+            color: var(--text);
+            transition: color 0.3s;
+        }
+
+        .logo:hover {
+            color: var(--long);
+        }
+
+        .logo-icon {
+            width: 2rem;
+            height: 2rem;
+            background: linear-gradient(135deg, var(--long) 0%, var(--short) 100%);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--text);
+        }
+
+        .btn-primary {
+            padding: 0.5rem 1rem;
+            background: var(--long);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.25rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--long) 0%, var(--short) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.125rem;
+            max-width: 48rem;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Featured Article */
+        .featured {
+            margin: 3rem 0;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .featured-card {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .featured-card:hover {
+            border-color: var(--tertiary);
+        }
+
+        .featured-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, var(--tertiary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .featured-content {
+            padding: 2rem;
+        }
+
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-long {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--long);
+        }
+
+        .badge-short {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--short);
+        }
+
+        .featured-content h2 {
+            font-size: 1.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .featured-content p {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            border-color: var(--tertiary);
+            transform: translateY(-2px);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--tertiary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .card-description {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            flex: 1;
+            margin-bottom: 1rem;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        /* Sidebar */
+        .sidebar-section {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pulse {
+            width: 0.5rem;
+            height: 0.5rem;
+            background: var(--long);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .pair-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pair-item:last-child {
+            border-bottom: none;
+        }
+
+        .sentiment-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--tertiary);
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--long);
+        }
+
+        /* Ad Placeholder */
+        .ad-placeholder {
+            background: var(--secondary);
+            border: 2px dashed var(--border);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+            color: var(--text-muted);
+        }
+
+        /* Newsletter */
+        .newsletter {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--tertiary) 100%);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin: 3rem 0;
+        }
+
+        .newsletter h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .newsletter p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 0.5rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 0.75rem;
+            background: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text);
+        }
+
+        .newsletter-form input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            padding: 2rem 0;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section a {
+            display: block;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--text);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                gap: 1rem;
+            }
+
+            nav a {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 1.875rem;
+            }
+
+            .featured-content h2 {
+                font-size: 1.5rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="nav-container">
+                <a href="/" class="logo">
+                    <div class="logo-icon">FP</div>
+                    <span>Forex ProTips</span>
+                </a>
+                <nav>
+                    <a href="#news">Forex News</a>
+                    <a href="#analysis">Analysis</a>
+                    <a href="#tips">Trading Tips</a>
+                    <button class="btn-primary">Subscribe</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h1>Forex Trading Insights & <span class="gradient-text">Market Analysis</span></h1>
+                <p>Get daily professional forex news, technical analysis, and trading tips from experienced traders. Stay ahead of market movements.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary">Get Daily Updates</button>
+                    <button style="padding: 0.5rem 1rem; background: var(--secondary); color: var(--text); border: 1px solid var(--border); border-radius: 0.5rem; cursor: pointer; font-weight: 600;">Learn More</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ad Space -->
+        <section class="container" style="margin: 2rem 0;">
+            <div class="ad-placeholder">
+                <div style="text-align: center;">
+                    <svg style="width: 3rem; height: 3rem; margin-bottom: 0.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <p>Advertisement Space</p>
+                    <p style="font-size: 0.75rem;">Header Ad - 728x90 or 320x50</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured + Sidebar Layout -->
+        <section class="container">
+            <div style="display: grid; grid-template-columns: 1fr 300px; gap: 2rem;">
+                <!-- Featured Article -->
+                <div>
+                    <h2 class="section-title">Featured Analysis</h2>
+                    <div class="featured-card">
+                        <div class="featured-image">
+                            <span>Chart/Image Area</span>
+                        </div>
+                        <div class="featured-content">
+                            <div class="article-meta">
+                                <span>April 2, 2026</span>
+                                <span class="badge badge-long">LONG</span>
+                            </div>
+                            <h2>EUR/USD Breaks Resistance: Key Levels to Watch</h2>
+                            <p>Analysis of EUR/USD bullish breakout and potential targets for traders. Key levels identified and trading strategies presented for both conservative and aggressive traders.</p>
+                            <div style="display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap;">
+                                <span style="font-size: 0.75rem; background: rgba(100, 116, 139, 0.3); color: var(--text-muted); padding: 0.25rem 0.5rem; border-radius: 0.25rem;">#EUR/USD</span>
+                                <span style="font-size: 0.75rem; background: rgba(100, 116, 139, 0.3); color: var(--text-muted); padding: 0.25rem 0.5rem; border-radius: 0.25rem;">#Technical</span>
+                                <span style="font-size: 0.75rem; background: rgba(100, 116, 139, 0.3); color: var(--text-muted); padding: 0.25rem 0.5rem; border-radius: 0.25rem;">#Breakout</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border);">
+                                <span style="color: var(--long); font-weight: 600;">Read More →</span>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">7 min read</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div>
+                    <!-- Trending Pairs -->
+                    <div class="sidebar-section">
+                        <div class="sidebar-title">
+                            <span class="pulse"></span>
+                            Trending Pairs
+                        </div>
+                        <div class="pair-item">
+                            <span style="font-weight: 600;">EUR/USD</span>
+                            <span class="badge badge-long">+1.2%</span>
+                        </div>
+                        <div class="pair-item">
+                            <span style="font-weight: 600;">GBP/USD</span>
+                            <span class="badge badge-short">-0.8%</span>
+                        </div>
+                        <div class="pair-item">
+                            <span style="font-weight: 600;">USD/JPY</span>
+                            <span class="badge badge-long">+0.5%</span>
+                        </div>
+                        <div class="pair-item">
+                            <span style="font-weight: 600;">AUD/USD</span>
+                            <span class="badge badge-short">-1.5%</span>
+                        </div>
+                    </div>
+
+                    <!-- Market Sentiment -->
+                    <div class="sidebar-section">
+                        <div class="sidebar-title">Market Sentiment</div>
+                        <div class="sentiment-bar">
+                            <span style="font-size: 0.875rem;">Long Bias</span>
+                            <span style="font-weight: 600; color: var(--long);">65%</span>
+                        </div>
+                        <div class="bar">
+                            <div class="bar-fill" style="width: 65%;"></div>
+                        </div>
+                        <div class="sentiment-bar" style="margin-top: 1rem;">
+                            <span style="font-size: 0.875rem;">Short Bias</span>
+                            <span style="font-weight: 600; color: var(--short);">35%</span>
+                        </div>
+                        <div class="bar">
+                            <div class="bar-fill" style="background: var(--short); width: 35%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Ad Sidebar -->
+                    <div class="ad-placeholder">
+                        <div style="text-align: center;">
+                            <svg style="width: 2rem; height: 2rem; margin-bottom: 0.25rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <p style="font-size: 0.75rem;">Sidebar Ad</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Articles Grid -->
+        <section class="container">
+            <div style="margin: 3rem 0;">
+                <h2 class="section-title">Latest Articles</h2>
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-image"><span>Image</span></div>
+                        <div class="card-content">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">April 1, 2026</p>
+                            <h3 class="card-title">GBP/USD Reverses from Support</h3>
+                            <p class="card-description">GBP/USD showing reversal signals from key support zone. Analysis of price action patterns.</p>
+                            <div class="card-footer">
+                                <span style="font-size: 0.75rem;" class="badge badge-short">SHORT</span>
+                                <span>4 min read</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-image"><span>Image</span></div>
+                        <div class="card-content">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">March 31, 2026</p>
+                            <h3 class="card-title">USD/JPY: Risk-On Sentiment</h3>
+                            <p class="card-description">Risk appetite strengthens as USD/JPY rallies to new highs amid positive market sentiment.</p>
+                            <div class="card-footer">
+                                <span style="font-size: 0.75rem;" class="badge badge-long">LONG</span>
+                                <span>6 min read</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-image"><span>Image</span></div>
+                        <div class="card-content">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">March 30, 2026</p>
+                            <h3 class="card-title">AUD/USD Tests Major Support</h3>
+                            <p class="card-description">Australian Dollar under pressure as global economic concerns mount and support tested.</p>
+                            <div class="card-footer">
+                                <span style="font-size: 0.75rem;" class="badge badge-short">SHORT</span>
+                                <span>5 min read</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter -->
+        <section class="container">
+            <div class="newsletter">
+                <h3>Stay Updated with Daily Forex Analysis</h3>
+                <p>Get professional trading insights delivered to your inbox daily</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Enter your email..." required>
+                    <button type="submit" class="btn-primary" style="border: none;">Subscribe</button>
+                </form>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">We respect your privacy. Unsubscribe anytime.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-grid">
+                    <div class="footer-section">
+                        <h4>Forex ProTips</h4>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">Professional Forex news, analysis, and trading insights for successful traders.</p>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Quick Links</h4>
+                        <a href="#home">Home</a>
+                        <a href="#news">Forex News</a>
+                        <a href="#analysis">Analysis</a>
+                        <a href="#tips">Trading Tips</a>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Resources</h4>
+                        <a href="#about">About Us</a>
+                        <a href="#contact">Contact</a>
+                        <a href="#privacy">Privacy Policy</a>
+                        <a href="#terms">Terms of Service</a>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Follow Us</h4>
+                        <a href="#twitter">Twitter</a>
+                        <a href="#telegram">Telegram</a>
+                        <a href="#newsletter">Newsletter</a>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <p>&copy; 2026 Forex ProTips. All rights reserved.</p>
+                    <p>Built with HTML, CSS & JavaScript</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Ad -->
+        <div style="background: var(--primary); border-top: 1px solid var(--border); padding: 1.5rem 0;">
+            <div class="container">
+                <div class="ad-placeholder" style="min-height: 100px;">
+                    <div style="text-align: center;">
+                        <p style="font-size: 0.75rem;">Footer Ad - 728x90 or 320x50</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple SPA functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Forex ProTips loaded successfully!');
+        });
+
+        // Newsletter form
+        document.querySelector('.newsletter-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for subscribing!');
+            this.reset();
+        });
+    </script>
+</body>
+</html>
