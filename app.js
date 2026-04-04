@@ -63,37 +63,93 @@ function formatPostTime(timestamp) {
 }
 
 /**
+ * Delete a post from the server
+ * @param {string} postId - Post ID
+ */
+function deletePost(postId) {
+    if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+        return;
+    }
+
+    // Make DELETE request
+    fetch(`${API_BASE}/api/posts/${postId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success message
+            showPublishMessage(`✅ Post deleted successfully`, 'success');
+            console.log(`🗑️ Post ${postId} deleted`);
+            
+            // Refresh the display
+            loadPublishedPosts();
+            
+            // Auto-clear message
+            setTimeout(() => {
+                publishMessage.classList.add('hidden');
+            }, 3000);
+        } else {
+            showPublishMessage(`❌ Error: ${data.error}`, 'error');
+            console.error('Delete failed:', data.error);
+        }
+    })
+    .catch(error => {
+        showPublishMessage('❌ Failed to delete post', 'error');
+        console.error('Delete error:', error);
+    });
+}
+
+/**
+ * Load published posts from backend
+ */
+function loadPublishedPosts() {
+    fetch(`${API_BASE}/api/posts`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && Array.isArray(data.data)) {
+            posts = data.data;
+            displayNewsFeed();
+        } else {
+            console.warn('Failed to load posts:', data);
+            displayNewsFeed(); // Display empty state
+        }
+    })
+    .catch(error => {
+        console.error('Error loading posts:', error);
+        displayNewsFeed(); // Display empty state
+    });
+}
+
+/**
  * Display posts in news feed
  */
 function displayNewsFeed() {
     const feedContainer = document.getElementById('newsFeed');
     
-    if (posts.length === 0) {
+    if (!posts || posts.length === 0) {
         feedContainer.innerHTML = '<div class="no-data">No posts yet. Start publishing!</div>';
         return;
     }
 
     const feedHTML = posts.map(post => {
-        // Map content type to label and class
-        const typeConfig = {
-            'crypto_news': { label: '🔵 Crypto News', class: 'crypto' },
-            'forex_news': { label: '💱 Forex News', class: 'forex' },
-            'trading_insight': { label: '💡 Trading Insight', class: 'insight' }
-        };
-        
-        const config = typeConfig[post.type] || { label: '📰 Post', class: 'default' };
-        const typeLabel = config.label;
-        const typeClass = config.class;
-        const timeAgo = formatPostTime(post.timestamp);
-        const tagsHTML = post.tags.length > 0 
+        const categoryLabel = post.marketCategory === 'Crypto' ? '🔵 Crypto' : '💱 Forex';
+        const timeAgo = formatPostTime(post.createdAt);
+        const tagsHTML = post.tags && post.tags.length > 0 
             ? post.tags.map(tag => `<span class="news-tag">#${tag}</span>`).join('') 
             : '';
 
         return `
-            <div class="news-card ${typeClass}">
+            <div class="news-card" data-post-id="${post.id}">
                 <div class="news-header">
-                    <span class="news-type ${typeClass}">${typeLabel}</span>
-                    <span class="news-time">${timeAgo}</span>
+                    <div class="news-header-left">
+                        <span class="news-type">${categoryLabel}</span>
+                        <span class="news-time">${timeAgo}</span>
+                    </div>
+                    <button class="btn-delete-post" data-post-id="${post.id}" title="Delete post">🗑️</button>
                 </div>
                 <div class="news-title">${post.title}</div>
                 <div class="news-content">${post.content}</div>
@@ -103,6 +159,16 @@ function displayNewsFeed() {
     }).join('');
 
     feedContainer.innerHTML = feedHTML;
+    
+    // Attach delete button click handlers
+    document.querySelectorAll('.btn-delete-post').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const postId = btn.getAttribute('data-post-id');
+            deletePost(postId);
+        });
+    });
 }
 
 // ============================================
@@ -289,30 +355,16 @@ function updateContentTypeDropdown(marketType, pairName) {
     
     // Update pair info display
     if (pairInfo) {
-        pairInfo.textContent = `📍 Selected: ${pairName} (${marketType === 'crypto' ? '🔵 Crypto' : '💱 Forex'})`;
+        const marketLabel = marketType === 'crypto' ? '🔵 Crypto' : '💱 Forex';
+        pairInfo.textContent = `📍 Selected: ${pairName} (${marketLabel})`;
     }
     
-    // Clear existing options
-    dropdown.innerHTML = '';
-    
-    // Add options based on market type
-    if (marketType === 'crypto') {
-        dropdown.innerHTML = `
-            <option value="crypto_news">🔵 Crypto News</option>
-            <option value="crypto_insight">💡 Crypto Insight</option>
-        `;
-    } else if (marketType === 'forex') {
-        dropdown.innerHTML = `
-            <option value="forex_news">💱 Forex News</option>
-            <option value="forex_insight">💡 Forex Insight</option>
-        `;
-    }
-    
-    // Set first option as selected
-    dropdown.value = dropdown.options[0].value;
+    // Update dropdown to show market category
+    dropdown.innerHTML = `<option value="${marketType}">${marketType.toUpperCase()}</option>`;
+    dropdown.value = marketType;
     dropdown.disabled = false;
     
-    console.log(`✅ Dropdown updated for ${marketType.toUpperCase()}: ${pairName}`);
+    console.log(`✅ Market selected: ${pairName} (${marketType.toUpperCase()})`);
 }
 
 /**
@@ -384,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadInitialData();
     updateCryptoPrices();
     updateForexPrices();
-    displayNewsFeed();
+    loadPublishedPosts();
     startAutoRefresh();
 });
 
@@ -491,7 +543,7 @@ function updatePriceCard(pairId, data) {
 function handlePublishSubmit(e) {
     e.preventDefault();
 
-    const contentType = document.getElementById('contentType').value;
+    const marketCategory = document.getElementById('contentType').value; // 'Crypto' or 'Forex'
     const postTitle = document.getElementById('postTitle').value;
     const postContent = document.getElementById('postContent').value;
     const tags = document.getElementById('tags').value;
@@ -502,37 +554,68 @@ function handlePublishSubmit(e) {
         return;
     }
 
-    if (!contentType || !postTitle || !postContent) {
-        showPublishMessage('Please fill in all required fields', 'error');
+    if (!postTitle || !postTitle.trim()) {
+        showPublishMessage('❌ Title is required', 'error');
+        return;
+    }
+
+    if (!postContent || !postContent.trim()) {
+        showPublishMessage('❌ Content is required', 'error');
         return;
     }
 
     try {
-        // Publish the post
-        const post = publishPost(contentType, postTitle, postContent, tags);
-        
+        // Prepare post data for backend
+        const postData = {
+            title: postTitle.trim(),
+            content: postContent.trim(),
+            tags: tags ? tags.split(',').map(t => t.trim()).filter(t => t) : [],
+            marketCategory: selectedMarketType.charAt(0).toUpperCase() + selectedMarketType.slice(1) // 'Crypto' or 'Forex'
+        };
+
         // Send to backend
-        sendPostToBackend(post, selectedMarketType, selectedPairName);
-        
-        console.log('📝 Post published:', post);
-        
-        // Show success message
-        showPublishMessage(`✅ Post published to ${selectedPairName}!`, 'success');
-        
-        // Reset form
-        publishForm.reset();
-        
-        // Refresh the news feed
-        displayNewsFeed();
-        
-        // Auto-clear message after 3 seconds
-        setTimeout(() => {
-            publishMessage.classList.add('hidden');
-        }, 3000);
+        fetch(`${API_BASE}/api/posts`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(postData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('📝 Post published successfully:', data.data);
+                
+                // Show success message
+                showPublishMessage(`✅ Post published to ${selectedPairName}!`, 'success');
+                
+                // Reset form
+                publishForm.reset();
+                document.getElementById('selectedPairInfo').textContent = 'Select a market card above';
+                selectedMarketCard = null;
+                selectedMarketType = null;
+                selectedPairName = null;
+                
+                // Refresh the news feed
+                loadPublishedPosts();
+                
+                // Auto-clear message after 3 seconds
+                setTimeout(() => {
+                    publishMessage.classList.add('hidden');
+                }, 3000);
+            } else {
+                console.error('Backend error:', data);
+                showPublishMessage(`❌ Error: ${data.error}`, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error publishing post:', error);
+            showPublishMessage('❌ Failed to publish post. Check console for details.', 'error');
+        });
         
     } catch (error) {
-        console.error('Error publishing post:', error);
-        showPublishMessage('❌ Failed to publish post', 'error');
+        console.error('Error preparing post:', error);
+        showPublishMessage('❌ Failed to prepare post', 'error');
     }
 }
 

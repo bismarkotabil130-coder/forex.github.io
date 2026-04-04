@@ -47,9 +47,71 @@ function writeHistory(history) {
 }
 
 // ============================================
-// POST STORAGE FUNCTIONS (for publishing)
+// UNIFIED POST STORAGE (posts.json)
 // ============================================
 
+const POSTS_FILE = path.join(__dirname, 'posts.json');
+
+function initializePostsFile() {
+  if (!fs.existsSync(POSTS_FILE)) {
+    fs.writeFileSync(POSTS_FILE, JSON.stringify([], null, 2));
+    console.log('✅ Created posts.json');
+  }
+}
+
+function readAllPosts() {
+  try {
+    if (!fs.existsSync(POSTS_FILE)) {
+      initializePostsFile();
+    }
+    const data = fs.readFileSync(POSTS_FILE, 'utf8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error('Error reading posts:', error);
+    return [];
+  }
+}
+
+function writeAllPosts(posts) {
+  try {
+    fs.writeFileSync(POSTS_FILE, JSON.stringify(posts, null, 2));
+    return true;
+  } catch (error) {
+    console.error('Error writing posts:', error);
+    return false;
+  }
+}
+
+function addNewPost(postData) {
+  const posts = readAllPosts();
+  const newPost = {
+    id: Date.now().toString(),
+    title: postData.title,
+    content: postData.content,
+    tags: Array.isArray(postData.tags) ? postData.tags : (postData.tags ? postData.tags.split(',').map(t => t.trim()) : []),
+    marketCategory: postData.marketCategory || 'unknown', // 'Forex' or 'Crypto'
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  
+  posts.unshift(newPost); // Add to beginning (newest first)
+  writeAllPosts(posts);
+  return newPost;
+}
+
+function deletePostById(postId) {
+  let posts = readAllPosts();
+  const initialLength = posts.length;
+  posts = posts.filter(post => post.id !== postId);
+  
+  if (posts.length < initialLength) {
+    writeAllPosts(posts);
+    return true;
+  }
+  return false;
+}
+
+// Keep old structure functions for backwards compatibility
 const POST_FILES = {
   crypto_news: path.join(__dirname, 'crypto_news.json'),
   crypto_insight: path.join(__dirname, 'crypto_insight.json'),
@@ -57,7 +119,6 @@ const POST_FILES = {
   forex_insight: path.join(__dirname, 'forex_insight.json')
 };
 
-// Initialize all post files if they don't exist
 function initializePostFiles() {
   Object.entries(POST_FILES).forEach(([type, filePath]) => {
     if (!fs.existsSync(filePath)) {
@@ -67,7 +128,6 @@ function initializePostFiles() {
   });
 }
 
-// Read posts from file
 function readPosts(postType) {
   const filePath = POST_FILES[postType];
   if (!filePath) return [];
@@ -81,7 +141,6 @@ function readPosts(postType) {
   }
 }
 
-// Write posts to file
 function writePosts(postType, posts) {
   const filePath = POST_FILES[postType];
   if (!filePath) return false;
@@ -95,7 +154,6 @@ function writePosts(postType, posts) {
   }
 }
 
-// Add a new post to the appropriate file
 function addPost(postType, postData) {
   const posts = readPosts(postType);
   const newPost = {
@@ -104,9 +162,8 @@ function addPost(postType, postData) {
     savedAt: new Date().toISOString()
   };
   
-  posts.unshift(newPost); // Add to beginning
+  posts.unshift(newPost);
   
-  // Keep only last 100 posts
   if (posts.length > 100) {
     posts = posts.slice(0, 100);
   }
@@ -180,46 +237,51 @@ app.post('/update-forex', (req, res) => {
   });
 });
 
-// POST: Add new post (Crypto News, Crypto Insight, Forex News, Forex Insight)
-app.post('/api/posts', (req, res) => {
-  const { type, title, content, tags, marketType, pair } = req.body;
+// ============================================
+// UNIFIED API ROUTES FOR POSTS
+// ============================================
 
-  // Validate post type
-  const validTypes = ['crypto_news', 'crypto_insight', 'forex_news', 'forex_insight'];
-  if (!validTypes.includes(type)) {
+// POST: Add new post to unified posts.json
+app.post('/api/posts', (req, res) => {
+  const { title, content, tags, marketCategory } = req.body;
+
+  // Validation
+  if (!title || !title.trim()) {
     return res.status(400).json({
       success: false,
-      error: `Invalid post type. Allowed types: ${validTypes.join(', ')}`
+      error: 'Title is required'
     });
   }
 
-  // Validate required fields
-  if (!title || !content) {
+  if (!content || !content.trim()) {
     return res.status(400).json({
       success: false,
-      error: 'Missing required fields: title, content'
+      error: 'Content is required'
+    });
+  }
+
+  if (!marketCategory || !['Forex', 'Crypto'].includes(marketCategory)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Market Category must be "Forex" or "Crypto"'
     });
   }
 
   try {
-    // Create post data
     const postData = {
-      title,
-      content,
-      tags: Array.isArray(tags) ? tags : (tags ? tags.split(',').map(t => t.trim()) : []),
-      marketType: marketType || 'unknown',
-      pair: pair || 'unknown',
-      timestamp: new Date().toISOString()
+      title: title.trim(),
+      content: content.trim(),
+      tags: tags || [],
+      marketCategory
     };
 
-    // Add post to appropriate file
-    const savedPost = addPost(type, postData);
+    const savedPost = addNewPost(postData);
 
-    console.log(`📝 [${new Date().toLocaleTimeString()}] New ${type} posted:`, savedPost);
+    console.log(`📝 [${new Date().toLocaleTimeString()}] New post published (${marketCategory}):`, savedPost.title);
 
     res.json({
       success: true,
-      message: `Post saved to ${type}.json`,
+      message: 'Post published successfully',
       data: savedPost
     });
   } catch (error) {
@@ -232,57 +294,74 @@ app.post('/api/posts', (req, res) => {
   }
 });
 
-// GET: Retrieve all posts by type
-app.get('/api/posts/:type', (req, res) => {
-  const type = req.params.type;
-  const validTypes = ['crypto_news', 'crypto_insight', 'forex_news', 'forex_insight'];
-
-  if (!validTypes.includes(type)) {
-    return res.status(400).json({
-      success: false,
-      error: `Invalid post type. Allowed types: ${validTypes.join(', ')}`
-    });
-  }
-
+// GET: Retrieve all posts
+app.get('/api/posts', (req, res) => {
   try {
-    const posts = readPosts(type);
+    const posts = readAllPosts();
     res.json({
       success: true,
-      type: type,
       count: posts.length,
       data: posts
     });
   } catch (error) {
+    console.error('Error retrieving posts:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to retrieve posts'
+      error: 'Failed to retrieve posts',
+      details: error.message
     });
   }
 });
 
-// GET: Retrieve all posts (combined from all files)
-app.get('/api/posts', (req, res) => {
-  try {
-    const allPosts = [];
-    const types = ['crypto_news', 'crypto_insight', 'forex_news', 'forex_insight'];
-    
-    types.forEach(type => {
-      const posts = readPosts(type);
-      allPosts.push(...posts);
-    });
+// DELETE: Remove a post by ID
+app.delete('/api/posts/:id', (req, res) => {
+  const { id } = req.params;
 
-    // Sort by timestamp (newest first)
-    allPosts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  try {
+    const deleted = deletePostById(id);
+    
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        error: `Post with ID ${id} not found`
+      });
+    }
+
+    const remainingPosts = readAllPosts();
+    console.log(`🗑️ [${new Date().toLocaleTimeString()}] Post ${id} deleted`);
 
     res.json({
       success: true,
-      count: allPosts.length,
-      data: allPosts
+      message: 'Post deleted successfully',
+      remainingCount: remainingPosts.length
     });
   } catch (error) {
+    console.error('Error deleting post:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to retrieve all posts'
+      error: 'Failed to delete post',
+      details: error.message
+    });
+  }
+});
+
+// GET: Retrieve posts filtered by market category
+app.get('/api/posts/market/:category', (req, res) => {
+  try {
+    const category = req.params.category; // 'Forex' or 'Crypto'
+    const posts = readAllPosts().filter(post => post.marketCategory === category);
+
+    res.json({
+      success: true,
+      category,
+      count: posts.length,
+      data: posts
+    });
+  } catch (error) {
+    console.error('Error retrieving posts by category:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to retrieve posts'
     });
   }
 });
@@ -513,6 +592,7 @@ app.get('/api/articles/type/:type', (req, res) => {
 // ============================================
 
 initializeHistoryFile();
+initializePostsFile();
 initializePostFiles();
 
 app.listen(PORT, () => {
